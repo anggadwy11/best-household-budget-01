@@ -36,10 +36,9 @@ export function renderDashboard(root) {
         <div class="watch-head">
           <span class="dot" style="background:${summary.colour}"></span>
           <span class="watch-name">${summary.name}</span>
-          <span class="watch-figures">${moneyShort(summary.spent)} of ${moneyShort(summary.budget)} · <strong>${moneyShort(summary.left)} left</strong></span>
+          <span class="watch-figures">${moneyShort(summary.spent)} of ${moneyShort(summary.budget)} · <strong>${moneyShort(summary.left)} left</strong> · ${percent(summary.ratio)}</span>
         </div>
         ${progressBarHtml(summary.ratio, summary.colour, summary.name + ' budget used')}
-        <span class="watch-pct">${percent(summary.ratio)} used</span>
       </li>`,
     )
     .join('');
@@ -120,9 +119,9 @@ export function renderDashboard(root) {
         <div class="panel-head">
           <h2>This month's story</h2>
         </div>
-        <p>Housing and utilities together are ${percent((spentByCategory('housing') + spentByCategory('utilities')) / spent)} of everything spent so far — the fixed
-        costs are doing what they always do. The flexible money is behaving: eating out is
-        ${money(240 - spentByCategory('eating-out'))} under its limit with nine days left, and groceries have averaged
+        <p>Housing and utilities are ${percent((spentByCategory('housing') + spentByCategory('utilities')) / spent)} of everything spent — the fixed
+        costs doing what they always do. The flexible money is behaving: eating out is
+        ${money(240 - spentByCategory('eating-out'))} under its limit and groceries have averaged
         ${money(spentByCategory('groceries') / 6)} across six shops. If the last week looks like the first three, November ends
         about ${moneyShort(leftOfBudget)} inside budget and the ${moneyShort(HOUSEHOLD.savingsEarmark)} savings move goes ahead in full.</p>
         <p class="panel-foot"><a href="#/reports">Read the full November report →</a></p>

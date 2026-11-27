@@ -3,7 +3,7 @@
 // three findings written from the same figures — each one names its number,
 // so a reader can check it against the transactions page.
 
-import { categoryDonutSvg } from './charts.js';
+import { categoryDonutSvg, moneyFlowSvg } from './charts.js';
 import { money, percent } from './format.js';
 import { categorySummaries, incomeTotal, spentByCategory, spentTotal } from './store.js';
 
@@ -11,6 +11,11 @@ export function renderReports(root) {
   const summaries = categorySummaries().slice().sort((a, b) => b.spent - a.spent);
   const spent = spentTotal();
   const income = incomeTotal();
+  const unspent = income - spent;
+  const flows = [
+    ...summaries.map((summary) => ({ name: summary.name, amount: summary.spent, colour: summary.colour })),
+    { name: 'Still unspent', amount: unspent, colour: '#9db08a' },
+  ];
   const groceries = spentByCategory('groceries');
   const eatingOut = summaries.find((summary) => summary.id === 'eating-out');
   const fixedShare = (spentByCategory('housing') + spentByCategory('utilities')) / spent;
@@ -35,6 +40,13 @@ export function renderReports(root) {
       <p class="lede">Out of ${money(income)} that came in, ${money(spent)} has gone out across eight categories.
       ${percent((income - spent) / income)} of the month's income is still unspent, before the three bills
       still due and the savings move.</p>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>Where November's ${money(income)} went</h2>
+      <p class="panel-sub">Every dollar traced from payday to its destination — each stream as wide as the money it carries.</p></div>
+      ${moneyFlowSvg(income, flows)}
+      <p class="panel-foot">It adds up: ${money(spent)} spent across eight categories plus ${money(unspent)} still in the
+      account equals the ${money(income)} that came in.</p>
     </section>
     <div class="two-col">
       <section class="panel donut-panel">
