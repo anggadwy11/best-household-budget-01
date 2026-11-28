@@ -26,6 +26,19 @@ with sync_playwright() as pw:
         # recomputed buffer is what the screenshot shows.
         for selector in shot.get("check", []):
             page.check(selector)
+        # ...or run an ordered action list for richer states: save a
+        # budget edit then open the next one; feed the import control a
+        # deliberately broken file so its refusal message is on screen.
+        for action in shot.get("actions", []):
+            if "click" in action:
+                page.click(action["click"])
+            elif "fill" in action:
+                page.fill(action["fill"][0], action["fill"][1])
+            elif "check" in action:
+                page.check(action["check"])
+            elif "setfiles" in action:
+                page.set_input_files(action["setfiles"][0], str(ROOT / action["setfiles"][1]))
+            page.wait_for_timeout(200)
         page.wait_for_timeout(150)
         page.screenshot(
             path=str(ROOT / "screenshots" / shot["file"]),

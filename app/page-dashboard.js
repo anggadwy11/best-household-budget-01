@@ -75,7 +75,7 @@ export function renderDashboard(root) {
       <p class="proof-row"><strong>Budgets that add up</strong><span>8 pots, ${moneyShort(leftOfBudget)} still in hand — <a href="#/budgets">Budgets</a></span></p>
       <p class="proof-row"><strong>Bills on a calendar</strong><span>${getBills().filter((bill) => bill.status === 'paid').length} paid, ${money(upcomingBillsTotal())} still due — <a href="#/bills">Bills</a></span></p>
       <p class="proof-row"><strong>Goals with deadlines</strong><span>${moneyShort(goalsSaved)} saved of ${moneyShort(goalsTarget)} — <a href="#/goals">Goals</a></span></p>
-      <p class="proof-row"><strong>Next month planned</strong><span>December buffer ${moneyShort(decemberBuffer)} — <a href="#/planner">Planner</a></span></p>
+      <p class="proof-row"><strong>Next month planned</strong><span>December buffer ${moneyShort(decemberBuffer)} — pay with no job, kept for overruns — <a href="#/planner">Planner</a></span></p>
       <p class="proof-row"><strong>Six months of history</strong><span>June to November, traced — <a href="#/reports">Reports</a></span></p>
     </section>
 

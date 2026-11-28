@@ -148,7 +148,7 @@ a:hover { color: var(--forest-deep); }
 .legend .dot:first-child { margin-left: 0; }
 
 .chart-label { font-size: 13px; fill: var(--ink-soft); font-family: -apple-system, "Segoe UI", sans-serif; }
-.chart-value { font-size: 13px; font-weight: 700; fill: var(--ink); font-family: -apple-system, "Segoe UI", sans-serif; }
+.chart-value { font-size: 14.5px; font-weight: 700; fill: var(--ink); font-family: -apple-system, "Segoe UI", sans-serif; paint-order: stroke; stroke: var(--card); stroke-width: 3px; stroke-linejoin: round; }
 .donut-total { font-size: 30px; font-weight: 700; fill: var(--ink); }
 
 svg { max-width: 100%; height: auto; display: block; }
@@ -294,6 +294,12 @@ input, select {
 .trend-strip { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .trend-strip .spark { width: 150px; height: 40px; }
 .spark-cell { width: 110px; }
+.audit-list { list-style: none; margin: 4px 0 0; padding: 0; }
+.audit-row { display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: space-between; padding: 7px 0; border-top: 1px dashed var(--line); font-size: 14.5px; }
+.audit-row:first-child { border-top: none; }
+.audit-name { font-weight: 600; }
+.audit-sum { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.audit-sum strong { color: var(--ink); }
 .budget-spark { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 13px; color: var(--ink-soft); }
 .goal-top { display: flex; gap: 16px; align-items: center; }
 .goal-top .budget-figures { flex: 1; flex-direction: column; gap: 5px; margin-top: 0; }

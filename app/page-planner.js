@@ -114,6 +114,7 @@ export function renderPlanner(root) {
         <li class="bill-mini"><span class="bill-name">After all four extras (${money(allExtrasTotal)})</span><span class="bill-amount">${money(buffer - allExtrasTotal)}</span></li>
       </ul>
       <p class="panel-foot">Even with every extra ticked, December still ends ${money(buffer - allExtrasTotal)} ahead — the plan bends before the bills do.</p>
+      <p class="panel-foot">Where the buffer comes from: it is the part of December's ${money(DECEMBER.expectedIncome)} pay deliberately given no job — ${money(DECEMBER.expectedIncome)} in, minus the ${money(budgets)} of budgets and the ${money(DECEMBER.savingsMove)} savings move. Its job is to be landed on: a colder month's energy bill or a car repair hits the buffer first, not a bill that must be paid — and whatever of it survives December becomes January's head start.</p>
     </section>
 
     <section class="panel">

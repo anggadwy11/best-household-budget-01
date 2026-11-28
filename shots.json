@@ -1,6 +1,6 @@
 [
  {
-  "file": "1-cover-dashboard.jpg",
+  "file": "1-cover-dashboard-v5.jpg",
   "path": "#/",
   "viewport": {
    "height": 1100,
@@ -8,8 +8,31 @@
   }
  },
  {
-  "file": "2-reports-flow.jpg",
-  "path": "#/reports",
+  "actions": [
+   {
+    "click": "[data-edit-budget=housing]"
+   },
+   {
+    "fill": [
+     "#budget-input-housing",
+     "1900"
+    ]
+   },
+   {
+    "click": "[data-save-budget=housing]"
+   },
+   {
+    "click": "[data-edit-budget=groceries]"
+   },
+   {
+    "fill": [
+     "#budget-input-groceries",
+     "750"
+    ]
+   }
+  ],
+  "file": "2-budgets-edit-v5.jpg",
+  "path": "#/budgets",
   "viewport": {
    "height": 1000,
    "width": 1280
@@ -20,7 +43,7 @@
    "input[data-extra=x2]",
    "input[data-extra=x3]"
   ],
-  "file": "3-planner-december-v2.jpg",
+  "file": "3-planner-extras-v5.jpg",
   "path": "#/planner",
   "viewport": {
    "height": 1000,
@@ -28,14 +51,30 @@
   }
  },
  {
-  "file": "4-ledger-phone.jpg",
-  "fill": {
-   "input[name=amount]": "128.44",
-   "input[name=name]": "Weekly shop \u2014 Harvest Market"
-  },
+  "actions": [
+   {
+    "setfiles": [
+     "#tx-import-file",
+     "bad-import-fixture.json"
+    ]
+   },
+   {
+    "fill": [
+     "input[name=name]",
+     "Weekly shop \u2014 Harvest Market"
+    ]
+   },
+   {
+    "fill": [
+     "input[name=amount]",
+     "128.44"
+    ]
+   }
+  ],
+  "file": "4-ledger-import-v5.jpg",
   "path": "#/transactions",
   "viewport": {
-   "height": 1000,
+   "height": 1200,
    "width": 390
   }
  }

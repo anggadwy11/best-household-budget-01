@@ -43,10 +43,13 @@ set of numbers.
   buffer shrink.
 - **Reports** — the month written up: a Sankey money-flow that traces
   every dollar of income to its category (or to "still unspent"), a
-  six-month spending trend, a spending donut, the category table with
-  shares and a sparkline per category (the finished months sum exactly
-  to the trend chart's totals), and three findings that each name their
-  number so they can be checked against the ledger.
+  six-month spending trend, an **audit trail** that prints each
+  category's six monthly figures as a visible addition
+  (Jun + Jul + Aug + Sep + Oct + Nov = its total, and the six monthly
+  totals adding to the same grand total), a spending donut, the
+  category table with shares and a sparkline per category, and three
+  findings that each name their number so they can be checked against
+  the ledger.
 
 ## Run it
 

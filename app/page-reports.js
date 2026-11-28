@@ -6,7 +6,7 @@
 import { categoryDonutSvg, monthlyBarsSvg, sparklineSvg } from './charts.js';
 import { moneyFlowSvg } from './money-flow.js';
 import { money, moneyShort, percent } from './format.js';
-import { categorySummaries, categoryTrend, incomeTotal, monthlyTrend, spentByCategory, spentTotal } from './store.js';
+import { auditTrail, categorySummaries, categoryTrend, incomeTotal, monthlyTrend, spentByCategory, spentTotal } from './store.js';
 
 export function renderReports(root) {
   const summaries = categorySummaries().slice().sort((a, b) => b.spent - a.spent);
@@ -41,6 +41,20 @@ export function renderReports(root) {
   const highest = trend.reduce((best, row) => (row.spent > best.spent ? row : best), trend[0]);
   const lowestFinished = trend.slice(0, -1).reduce((best, row) => (row.spent < best.spent ? row : best), trend[0]);
 
+  const audit = auditTrail();
+  const november = trend[trend.length - 1];
+  const october = trend[trend.length - 2];
+  const momDelta = Math.round((november.spent - october.spent) * 100) / 100;
+  const auditRows = audit.rows
+    .map(
+      (row) => `
+      <li class="audit-row">
+        <span class="audit-name"><span class="dot" style="background:${row.colour}"></span> ${row.name}</span>
+        <span class="audit-sum">${row.values.map((value) => moneyShort(value)).join(' + ')} = <strong>${money(row.total)}</strong></span>
+      </li>`,
+    )
+    .join('');
+
   root.innerHTML = `
     <section class="page-head">
       <h1>Reports — November so far, written up</h1>
@@ -62,6 +76,13 @@ export function renderReports(root) {
       ${monthlyBarsSvg(trend)}
       <p class="panel-foot">Highest: ${highest.month} at ${money(highest.spent)}. Lightest finished month: ${lowestFinished.month} at ${money(lowestFinished.spent)}.
       The six-month average is ${moneyShort(trendAverage)} — November is on course to land under it.</p>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>The audit trail — every total, added up in the open</h2>
+      <p class="panel-sub">June + July + August + September + October + November, per category. Re-add any line: it lands on the same number the charts use.</p></div>
+      <ul class="audit-list">${auditRows}</ul>
+      <p class="panel-foot">All spending, six months: ${audit.months.map((row) => moneyShort(row.spent)).join(' + ')} = <strong>${money(audit.grandTotal)}</strong>.
+      Month on month: October ${money(october.spent)} → November ${money(november.spent)} is <strong>−${money(Math.abs(momDelta))} (${percent(Math.abs(momDelta) / october.spent)} down)</strong>.</p>
     </section>
     <div class="two-col">
       <section class="panel donut-panel">

@@ -222,3 +222,28 @@ export function monthlyTrend() {
 export function categoryTrend(categoryId) {
   return [...(HISTORY_BY_CATEGORY[categoryId] ?? []), spentByCategory(categoryId)];
 }
+
+// The audit trail, computed: for each category, its six monthly figures and
+// their sum; plus the six monthly totals and theirs. The Reports page prints
+// these as visible additions, so a reader can re-add any total on the page
+// and land on the same number.
+const round2 = (value) => Math.round(value * 100) / 100;
+
+export function auditTrail() {
+  const rows = CATEGORIES.map((category) => {
+    const values = categoryTrend(category.id);
+    return {
+      id: category.id,
+      name: category.name,
+      colour: category.colour,
+      values,
+      total: round2(values.reduce((sum, value) => sum + value, 0)),
+    };
+  });
+  const months = monthlyTrend();
+  return {
+    rows,
+    months,
+    grandTotal: round2(months.reduce((sum, row) => sum + row.spent, 0)),
+  };
+}
