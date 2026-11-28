@@ -3,7 +3,8 @@
 // three findings written from the same figures — each one names its number,
 // so a reader can check it against the transactions page.
 
-import { categoryDonutSvg, moneyFlowSvg } from './charts.js';
+import { categoryDonutSvg } from './charts.js';
+import { moneyFlowSvg } from './money-flow.js';
 import { money, percent } from './format.js';
 import { categorySummaries, incomeTotal, spentByCategory, spentTotal } from './store.js';
 

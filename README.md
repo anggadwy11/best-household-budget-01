@@ -30,9 +30,14 @@ set of numbers.
 - **Goals** — three savings goals (emergency fund, a family trip, a new
   washing machine) with progress, the monthly plan and working
   "add $25 / $50" buttons.
-- **Reports** — the month written up: a spending donut, the category
-  table with shares, and three findings that each name their number so
-  they can be checked against the ledger.
+- **Planner** — December planned in advance: the two expected salaries
+  allocated to the same eight budgets, the savings move and a buffer,
+  with dated commitments and optional extras you can tick to watch the
+  buffer shrink.
+- **Reports** — the month written up: a Sankey money-flow that traces
+  every dollar of income to its category (or to "still unspent"), a
+  spending donut, the category table with shares, and three findings
+  that each name their number so they can be checked against the ledger.
 
 ## Run it
 

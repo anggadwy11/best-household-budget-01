@@ -17,6 +17,12 @@ with sync_playwright() as pw:
         page = browser.new_page(viewport=shot["viewport"])
         page.goto(BASE + shot["path"], wait_until="networkidle")
         page.wait_for_timeout(350)
+        # A shot may pre-fill a form so the page is caught mid-use, the way
+        # a person would actually leave it — e.g. the ledger's Add form
+        # with a real entry typed in, not an empty template.
+        for selector, value in shot.get("fill", {}).items():
+            page.fill(selector, value)
+        page.wait_for_timeout(150)
         page.screenshot(
             path=str(ROOT / "screenshots" / shot["file"]),
             type="jpeg",

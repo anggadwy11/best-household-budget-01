@@ -87,6 +87,36 @@ export const GOALS = [
   { id: 'g03', name: 'New washing machine', target: 650, saved: 585, monthly: 65, note: 'The old one rattles through every spin cycle. One more payment lands it in December 2026.' },
 ];
 
+// December, planned. The expected income is the two salaries only — the
+// freelance invoice was a one-off, so the planner does not count on it.
+// The commitments are the household's recurring bills at November's actual
+// amounts, plus the washing machine's final payment, which completes that
+// goal on 15 December (585 saved + 65 = its 650 target). Every commitment
+// is paid out of the category budgets below, never on top of them.
+export const DECEMBER = {
+  monthLabel: 'December 2026',
+  expectedIncome: 6340, // Maya 3,860 + Jon 2,480, both due 1 December
+  incomeNote: 'Two salaries on 1 December. No freelance counted — if an invoice lands, it goes to the buffer.',
+  savingsMove: 450, // the same earmark the dashboard's safe-to-spend uses
+  commitments: [
+    { day: 1, name: 'Rent — Maple Court', amount: 1695.0, note: 'Housing budget' },
+    { day: 5, name: 'Utilities — at November’s actuals', amount: 249.84, note: 'Power, water, internet and gas, as billed in November' },
+    { day: 12, name: 'Streaming — Filmhouse', amount: 13.99, note: 'Fun & streaming budget' },
+    { day: 15, name: 'Washing machine — final payment', amount: 65.0, note: 'Completes the goal: $585 saved + $65 = $650' },
+    { day: 25, name: 'Car insurance — monthly part', amount: 112.0, note: 'Housing budget' },
+    { day: 27, name: 'Gym — FitClub, two memberships', amount: 38.0, note: 'Health budget' },
+    { day: 30, name: 'Phones — Maya and Jon', amount: 64.5, note: 'Utilities budget' },
+  ],
+  // Optional December spends. Tick one and the planner takes it out of the
+  // buffer straight away, so the household can see what is really left.
+  extras: [
+    { id: 'x1', name: 'Tree and decorations', amount: 60 },
+    { id: 'x2', name: 'Gifts for Leo and Wren', amount: 180 },
+    { id: 'x3', name: 'Coast trip deposit — spring cottage', amount: 200 },
+    { id: 'x4', name: 'New Year’s Eve with friends', amount: 90 },
+  ],
+};
+
 // The five finished months before November, for the trend chart. November
 // itself is never stored here — store.js computes it live from TRANSACTIONS.
 export const HISTORY = [
