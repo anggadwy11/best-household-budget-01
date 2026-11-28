@@ -17,9 +17,9 @@ export function renderPlanner(root) {
   const buffer = DECEMBER.expectedIncome - budgets - DECEMBER.savingsMove;
   const commitmentsTotal = DECEMBER.commitments.reduce((sum, row) => sum + row.amount, 0);
   const allExtrasTotal = DECEMBER.extras.reduce((sum, extra) => sum + extra.amount, 0);
-  const likelyExtras = DECEMBER.extras
-    .filter((extra) => extra.id === 'x1' || extra.id === 'x2')
-    .reduce((sum, extra) => sum + extra.amount, 0);
+  const extraAmount = (id) => DECEMBER.extras.find((extra) => extra.id === id)?.amount ?? 0;
+  const gifts = extraAmount('x2');
+  const giftsAndDeposit = gifts + extraAmount('x3');
   const extrasTotal = DECEMBER.extras
     .filter((extra) => ticked.has(extra.id))
     .reduce((sum, extra) => sum + extra.amount, 0);
@@ -109,7 +109,8 @@ export function renderPlanner(root) {
       </div>
       <ul class="bill-mini-list">
         <li class="bill-mini"><span class="bill-name">Buffer before any extras</span><span class="bill-amount">${money(buffer)}</span></li>
-        <li class="bill-mini"><span class="bill-name">After the likely two — tree &amp; decorations and the children's gifts (${money(likelyExtras)})</span><span class="bill-amount">${money(buffer - likelyExtras)}</span></li>
+        <li class="bill-mini"><span class="bill-name">After gifts for Leo and Wren (${money(gifts)})</span><span class="bill-amount">${money(buffer - gifts)}</span></li>
+        <li class="bill-mini"><span class="bill-name">After the coast trip deposit as well (${money(giftsAndDeposit)} of extras)</span><span class="bill-amount">${money(buffer - giftsAndDeposit)}</span></li>
         <li class="bill-mini"><span class="bill-name">After all four extras (${money(allExtrasTotal)})</span><span class="bill-amount">${money(buffer - allExtrasTotal)}</span></li>
       </ul>
       <p class="panel-foot">Even with every extra ticked, December still ends ${money(buffer - allExtrasTotal)} ahead — the plan bends before the bills do.</p>
