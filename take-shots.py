@@ -22,6 +22,10 @@ with sync_playwright() as pw:
         # with a real entry typed in, not an empty template.
         for selector, value in shot.get("fill", {}).items():
             page.fill(selector, value)
+        # ...or tick checkboxes, e.g. the planner's optional extras, so the
+        # recomputed buffer is what the screenshot shows.
+        for selector in shot.get("check", []):
+            page.check(selector)
         page.wait_for_timeout(150)
         page.screenshot(
             path=str(ROOT / "screenshots" / shot["file"]),

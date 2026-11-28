@@ -82,9 +82,9 @@ export const BILLS = [
 // Savings goals. `saved` can grow from the Goals page; the monthly amount is
 // what the household plans to add, and the note says when it lands.
 export const GOALS = [
-  { id: 'g01', name: 'Emergency fund', target: 10000, saved: 7350, monthly: 300, note: 'Six months of essentials, kept in the high-interest saver. On track for August 2027.' },
-  { id: 'g02', name: 'Family trip to the coast', target: 2400, saved: 1560, monthly: 180, note: 'A week in a rented cottage next spring, train fares included. On track for April 2027.' },
-  { id: 'g03', name: 'New washing machine', target: 650, saved: 585, monthly: 65, note: 'The old one rattles through every spin cycle. One more payment lands it in December 2026.' },
+  { id: 'g01', name: 'Emergency fund', target: 10000, saved: 7350, monthly: 300, deadline: 'August 2027', note: 'Six months of essentials, kept in the high-interest saver. On track for August 2027.' },
+  { id: 'g02', name: 'Family trip to the coast', target: 2400, saved: 1560, monthly: 180, deadline: 'April 2027', note: 'A week in a rented cottage next spring, train fares included. On track for April 2027.' },
+  { id: 'g03', name: 'New washing machine', target: 650, saved: 585, monthly: 65, deadline: 'December 2026', note: 'The old one rattles through every spin cycle. One more payment lands it in December 2026.' },
 ];
 
 // December, planned. The expected income is the two salaries only — the
@@ -115,6 +115,24 @@ export const DECEMBER = {
     { id: 'x3', name: 'Coast trip deposit — spring cottage', amount: 200 },
     { id: 'x4', name: 'New Year’s Eve with friends', amount: 90 },
   ],
+};
+
+// What each category spent in the five finished months, June to October,
+// in the same order as HISTORY below. The columns add up to each month's
+// HISTORY total exactly (checked by hand against the ledger habit: rent
+// and insurance are the same $1,719 of housing every month; August's
+// transport spike is the car service, its fun spike the holiday).
+// November is never stored here — store.js appends it live from the
+// transactions, so the six-month line always ends at the real figure.
+export const HISTORY_BY_CATEGORY = {
+  housing: [1719, 1719, 1719, 1719, 1719],
+  groceries: [588, 642, 668, 634, 652],
+  utilities: [268, 281, 296, 262, 271],
+  transport: [196, 228, 388, 212, 219],
+  'eating-out': [214, 246, 262, 216, 228],
+  health: [121, 133, 118, 148, 139],
+  kids: [148, 172, 186, 168, 174],
+  fun: [158, 267, 268, 181, 216],
 };
 
 // The five finished months before November, for the trend chart. November

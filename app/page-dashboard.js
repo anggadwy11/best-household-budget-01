@@ -7,6 +7,9 @@ import { dayShort, money, moneyShort, percent } from './format.js';
 import {
   accountBalance,
   categorySummaries,
+  getBills,
+  getGoals,
+  getTransactions,
   incomeTotal,
   monthlyTrend,
   safeToSpend,
@@ -16,7 +19,7 @@ import {
   upcomingBills,
   upcomingBillsTotal,
 } from './store.js';
-import { HOUSEHOLD } from './data.js';
+import { DECEMBER, HOUSEHOLD } from './data.js';
 
 export function renderDashboard(root) {
   const income = incomeTotal();
@@ -28,6 +31,12 @@ export function renderDashboard(root) {
     .sort((a, b) => b.ratio - a.ratio)
     .slice(0, 4);
   const due = upcomingBills();
+  const trend = monthlyTrend();
+  const october = trend[trend.length - 2];
+  const sixMonthAverage = trend.reduce((sum, row) => sum + row.spent, 0) / trend.length;
+  const goalsSaved = getGoals().reduce((sum, goal) => sum + goal.saved, 0);
+  const goalsTarget = getGoals().reduce((sum, goal) => sum + goal.target, 0);
+  const decemberBuffer = DECEMBER.expectedIncome - budget - DECEMBER.savingsMove;
 
   const categoryRows = summaries
     .map(
@@ -61,6 +70,15 @@ export function renderDashboard(root) {
       Every figure on this page is added up live from the same transactions — add one and the whole site moves.</p>
     </section>
 
+    <section class="proof-strip" aria-label="What this site does, with the figures to prove it">
+      <p class="proof-row"><strong>One ledger, every total</strong><span>${getTransactions().length} entries feed all seven pages — <a href="#/transactions">Transactions</a></span></p>
+      <p class="proof-row"><strong>Budgets that add up</strong><span>8 pots, ${moneyShort(leftOfBudget)} still in hand — <a href="#/budgets">Budgets</a></span></p>
+      <p class="proof-row"><strong>Bills on a calendar</strong><span>${getBills().filter((bill) => bill.status === 'paid').length} paid, ${money(upcomingBillsTotal())} still due — <a href="#/bills">Bills</a></span></p>
+      <p class="proof-row"><strong>Goals with deadlines</strong><span>${moneyShort(goalsSaved)} saved of ${moneyShort(goalsTarget)} — <a href="#/goals">Goals</a></span></p>
+      <p class="proof-row"><strong>Next month planned</strong><span>December buffer ${moneyShort(decemberBuffer)} — <a href="#/planner">Planner</a></span></p>
+      <p class="proof-row"><strong>Six months of history</strong><span>June to November, traced — <a href="#/reports">Reports</a></span></p>
+    </section>
+
     <section class="stat-grid" aria-label="Headline figures">
       <article class="stat-card">
         <span class="stat-label">Money in</span>
@@ -91,8 +109,9 @@ export function renderDashboard(root) {
           <p class="panel-sub">June to November. November is still running.</p>
         </div>
         <div class="legend"><span class="dot" style="background:#2f5d46"></span> Money in <span class="dot" style="background:#c2603e"></span> Money out</div>
-        ${monthlyBarsSvg(monthlyTrend())}
-        <p class="panel-foot">Spending peaked in August (${money(3905)}) with the holiday and car service; November is tracking below October.</p>
+        ${monthlyBarsSvg(trend)}
+        <p class="panel-foot">November so far ${money(spent)} vs October ${money(october.spent)} — ${money(october.spent - spent)} less
+        (${percent((october.spent - spent) / october.spent)} down). Six-month average: ${moneyShort(sixMonthAverage)} a month.</p>
       </section>
 
       <section class="panel">

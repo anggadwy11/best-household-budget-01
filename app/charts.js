@@ -57,6 +57,39 @@ export function categoryDonutSvg(summaries, totalSpent) {
   </svg>`;
 }
 
+// A six-point sparkline: one category's (or the whole household's) monthly
+// spend as a small filled line, last point dotted. Small enough to sit in a
+// table cell or a budget card, drawn from the same numbers as the big chart.
+export function sparklineSvg(values, colour, label) {
+  const width = 96;
+  const height = 30;
+  const max = Math.max(...values) * 1.08;
+  const min = Math.min(...values) * 0.92;
+  const stepX = (width - 10) / (values.length - 1);
+  const y = (value) => height - 4 - ((value - min) / (max - min || 1)) * (height - 10);
+  const points = values.map((value, index) => `${(5 + index * stepX).toFixed(1)},${y(value).toFixed(1)}`);
+  const last = points[points.length - 1].split(',');
+  return `<svg class="spark" viewBox="0 0 ${width} ${height}" role="img" aria-label="${label}">
+    <polygon points="5,${height - 2} ${points.join(' ')} ${width - 5},${height - 2}" fill="${colour}" opacity="0.16"/>
+    <polyline points="${points.join(' ')}" fill="none" stroke="${colour}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${last[0]}" cy="${last[1]}" r="3.2" fill="${colour}"/>
+  </svg>`;
+}
+
+// A progress ring for the goals page: the same share the bar shows, drawn
+// as a circle so a goal reads at a glance next to its deadline.
+export function progressRingSvg(ratio, colour, label) {
+  const size = 84;
+  const radius = 34;
+  const circumference = 2 * Math.PI * radius;
+  const clamped = Math.min(Math.max(ratio, 0), 1);
+  return `<svg class="ring" viewBox="0 0 ${size} ${size}" role="img" aria-label="${label}">
+    <circle cx="42" cy="42" r="${radius}" fill="none" stroke="#eadfc9" stroke-width="9"/>
+    <circle cx="42" cy="42" r="${radius}" fill="none" stroke="${colour}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(clamped * circumference).toFixed(1)} ${circumference.toFixed(1)}" transform="rotate(-90 42 42)"/>
+    <text x="42" y="48" text-anchor="middle" class="ring-pct">${Math.round(ratio * 100)}%</text>
+  </svg>`;
+}
+
 // One horizontal progress bar, shared by budgets and goals so both pages
 // read the same way: filled share, colour, and a warning tint past 90%.
 export function progressBarHtml(ratio, colour, label) {

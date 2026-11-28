@@ -13,31 +13,40 @@ set of numbers.
 
 ## The pages
 
-- **Dashboard** — money in, money out, what's left of the budget and what
-  is genuinely safe to spend (balance minus the bills still due and the
-  planned savings move), a six-month income-vs-spending chart, the four
-  budgets closest to their limit, and the bills still to leave the account.
+- **Dashboard** — a proof strip that maps each thing the site does to the
+  page and figure that proves it, then money in, money out, what's left
+  of the budget and what is genuinely safe to spend (balance minus the
+  bills still due and the planned savings move), a six-month
+  income-vs-spending chart with the month-on-month delta, the four
+  budgets closest to their limit, and the bills still to leave.
 - **Budgets** — eight category pots (housing, groceries, utilities,
   transport, eating out, health, kids & school, fun) with spent / left /
-  limit and a pace note for each: how much per day is left in the pot.
+  limit, a pace note for each, a six-month sparkline per pot, and an
+  **Edit budget** control on every pot — retune a limit and the whole
+  site re-adds itself from your figure.
 - **Transactions** — the full November ledger: 30 real movements with
   dates, categories and amounts. Filter by category, search by name, and
   **add, edit and delete really work** — changes are saved in the browser
-  and every other page recomputes from them.
-- **Bills** — a November 2026 calendar with every bill on its day, plus
-  the ordered list with paid / due status. Marking a bill paid updates
-  the dashboard's safe-to-spend figure.
+  and every other page recomputes from them. The ledger also **exports
+  CSV and JSON and imports a JSON export back**, all as browser-side
+  file downloads/uploads: the site makes no network requests at all.
+- **Bills** — a November 2026 calendar with every bill on its day and
+  its paid / due / overdue status marked in the cell, plus the ordered
+  list with status badges. Marking a bill paid updates the dashboard's
+  safe-to-spend figure.
 - **Goals** — three savings goals (emergency fund, a family trip, a new
-  washing machine) with progress, the monthly plan and working
-  "add $25 / $50" buttons.
+  washing machine) with a progress ring and deadline each, the monthly
+  plan and working "add $25 / $50" buttons.
 - **Planner** — December planned in advance: the two expected salaries
   allocated to the same eight budgets, the savings move and a buffer,
   with dated commitments and optional extras you can tick to watch the
   buffer shrink.
 - **Reports** — the month written up: a Sankey money-flow that traces
   every dollar of income to its category (or to "still unspent"), a
-  spending donut, the category table with shares, and three findings
-  that each name their number so they can be checked against the ledger.
+  six-month spending trend, a spending donut, the category table with
+  shares and a sparkline per category (the finished months sum exactly
+  to the trend chart's totals), and three findings that each name their
+  number so they can be checked against the ledger.
 
 ## Run it
 

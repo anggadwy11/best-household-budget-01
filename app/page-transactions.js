@@ -4,18 +4,40 @@
 // Filter by category, search by name, and the running totals follow.
 
 import { dayLabel, escapeHtml, money, moneySigned } from './format.js';
+import { sparklineSvg } from './charts.js';
 import {
   addTransaction,
   categoryById,
   deleteTransaction,
+  exportState,
   getCategories,
   getTransactions,
+  importState,
+  monthlyTrend,
   updateTransaction,
 } from './store.js';
 
 let filterCategory = 'all';
 let searchText = '';
 let editingId = null;
+let importNote = '';
+
+// Downloads are built as Blobs in the browser — the site still makes no
+// network requests; the file never leaves the machine until you save it.
+function download(filename, text, type) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+function transactionsCsv(rows) {
+  const cell = (value) => `"${String(value).replaceAll('"', '""')}"`;
+  const lines = rows.map((row) => [row.date, cell(row.name), row.category, row.amount.toFixed(2)].join(','));
+  return ['date,what,category,amount', ...lines].join('\n');
+}
 
 function categoryOptions(selected) {
   const options = getCategories()
@@ -87,11 +109,16 @@ export function renderTransactions(root) {
 
   const editingRow = editingId ? all.find((row) => row.id === editingId) : null;
 
+  const trend = monthlyTrend();
+  const trendValues = trend.map((row) => row.spent);
+  const lastMonth = trend[trend.length - 2];
+
   root.innerHTML = `
     <section class="page-head">
       <h1>Transactions — November's ledger</h1>
       <p class="lede">${all.length} movements so far, every one of them counted in the dashboard and the budgets.
       This is the only place figures are entered; everything else is arithmetic.</p>
+      <div class="trend-strip">${sparklineSvg(trendValues, '#c2603e', 'Total spending, June to November')}<span>Spending by month, June → November: November so far ${money(trendValues[trendValues.length - 1])}, ${money(lastMonth.spent - trendValues[trendValues.length - 1])} below October's ${money(lastMonth.spent)}.</span></div>
     </section>
     <div class="ledger-layout">
       <section class="panel ledger-main">
@@ -105,7 +132,15 @@ export function renderTransactions(root) {
           <tbody>${tableRows || '<tr><td colspan="5" class="tx-empty">Nothing matches that filter yet — try another category or clear the search.</td></tr>'}</tbody>
         </table>
       </section>
-      <aside class="panel ledger-side">${formHtml(editingRow)}</aside>
+      <aside class="panel ledger-side">${formHtml(editingRow)}
+        <div class="data-tools">
+          <button class="btn btn-small" id="tx-export-csv" type="button">Export CSV</button>
+          <button class="btn btn-small" id="tx-export-json" type="button">Export JSON</button>
+          <label class="btn btn-small" for="tx-import-file">Import JSON</label>
+          <input type="file" id="tx-import-file" accept="application/json,.json" hidden>
+        </div>
+        <p class="import-note">${importNote || 'Exports are made in your browser (no network). Import replaces the ledger with a Hearthbook JSON export — check it first; Reset in the footer brings the example back.'}</p>
+      </aside>
     </div>`;
 
   root.querySelector('#tx-filter').addEventListener('change', (event) => {
@@ -139,6 +174,23 @@ export function renderTransactions(root) {
       renderTransactions(root);
     });
   }
+  root.querySelector('#tx-export-csv').addEventListener('click', () => {
+    download('hearthbook-november-2026.csv', transactionsCsv(all), 'text/csv');
+  });
+  root.querySelector('#tx-export-json').addEventListener('click', () => {
+    download('hearthbook-export.json', exportState(), 'application/json');
+  });
+  root.querySelector('#tx-import-file').addEventListener('change', (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    file.text().then((text) => {
+      importNote = importState(text)
+        ? 'Import done — the ledger, budgets and every total now come from that file.'
+        : 'That file was not a Hearthbook export (or was damaged), so nothing was changed.';
+      editingId = null;
+      renderTransactions(root);
+    });
+  });
   root.querySelector('#tx-form').addEventListener('submit', (event) => {
     event.preventDefault();
     const form = new FormData(event.target);

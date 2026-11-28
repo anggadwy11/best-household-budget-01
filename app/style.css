@@ -210,6 +210,9 @@ svg { max-width: 100%; height: auto; display: block; }
 /* --- Ledger layout and form --------------------------------------------------- */
 
 .ledger-layout { display: grid; grid-template-columns: 1fr 320px; gap: 18px; align-items: start; }
+.ledger-layout > * { min-width: 0; }
+.ledger-main { overflow-x: auto; }
+.panel { overflow-x: auto; }
 .ledger-main { margin-bottom: 0; }
 .ledger-side { margin-bottom: 0; position: sticky; top: 16px; }
 
@@ -276,6 +279,40 @@ input, select {
 .extra-row input { width: 18px; height: 18px; accent-color: var(--forest); }
 .extra-name { flex: 1; }
 
+/* --- Proof strip (dashboard) ------------------------------------------------------- */
+
+.proof-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 26px; background: var(--panel); border: 1px solid var(--line); border-left: 5px solid var(--gold); border-radius: 10px; padding: 12px 18px; margin-bottom: 14px; }
+.proof-row { display: flex; gap: 8px; align-items: baseline; font-size: 13.5px; color: var(--ink-soft); margin: 0; padding: 3px 0; }
+.proof-row strong { color: var(--ink); white-space: nowrap; }
+.proof-row a { color: var(--forest); font-weight: 700; }
+
+/* --- Sparklines, rings, small chart furniture --------------------------------------- */
+
+.spark { width: 96px; height: 30px; flex: none; }
+.ring { width: 84px; height: 84px; flex: none; }
+.ring-pct { font-size: 19px; font-weight: 700; fill: var(--ink); }
+.trend-strip { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.trend-strip .spark { width: 150px; height: 40px; }
+.spark-cell { width: 110px; }
+.budget-spark { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 13px; color: var(--ink-soft); }
+.goal-top { display: flex; gap: 16px; align-items: center; }
+.goal-top .budget-figures { flex: 1; flex-direction: column; gap: 5px; margin-top: 0; }
+
+/* --- Budget editing + data tools ------------------------------------------------------ */
+
+.budget-edit { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+.budget-edit input { width: 110px; padding: 7px 9px; border: 1.5px solid var(--line); border-radius: 8px; font: inherit; background: #fffdf7; }
+.data-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.data-tools .btn { cursor: pointer; }
+.import-note { font-size: 13px; color: var(--ink-soft); margin-top: 8px; }
+
+/* --- Bills status --------------------------------------------------------------------- */
+
+.badge-overdue { background: #f6d9d2; color: #9c3520; }
+.cal-status { display: block; font-size: 11px; font-weight: 700; }
+.cal-status-paid { color: var(--forest); }
+.cal-status-due { color: var(--clay); }
+
 /* --- Reports --------------------------------------------------------------------- */
 
 .findings { margin: 0; padding-left: 22px; }
@@ -293,7 +330,8 @@ input, select {
 @media (max-width: 860px) {
   .stat-grid { grid-template-columns: 1fr 1fr; }
   .two-col, .budget-grid, .ledger-layout { grid-template-columns: 1fr; }
-  .ledger-side { position: static; }
+  .ledger-side { position: static; order: -1; }
+  .proof-strip { grid-template-columns: 1fr; }
   .page-head h1 { font-size: 28px; }
   .stat-value { font-size: 30px; }
   .cal-cell { min-height: 64px; padding: 5px; }

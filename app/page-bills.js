@@ -17,9 +17,10 @@ function calendarHtml(bills) {
   for (let day = 1; day <= HOUSEHOLD.daysInMonth; day++) {
     const bill = byDay.get(day);
     const isToday = day === HOUSEHOLD.dayOfMonth;
+    const overdue = bill && bill.status === 'due' && day < HOUSEHOLD.dayOfMonth;
     cells += `<div class="cal-cell${isToday ? ' cal-today' : ''}">
       <span class="cal-day">${day}${isToday ? ' · today' : ''}</span>
-      ${bill ? `<span class="cal-bill cal-bill-${bill.status}">${bill.name.split(' — ')[0]}<br><strong>${moneyShort(bill.amount)}</strong></span>` : ''}
+      ${bill ? `<span class="cal-bill cal-bill-${bill.status}">${bill.name.split(' — ')[0]}<br><strong>${moneyShort(bill.amount)}</strong></span><span class="cal-status cal-status-${overdue ? 'due' : bill.status}">${bill.status === 'paid' ? '✓ paid' : overdue ? 'overdue' : 'due'}</span>` : ''}
     </div>`;
   }
   const weekdayHeads = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
@@ -35,8 +36,9 @@ export function renderBills(root) {
   const paidTotal = paid.reduce((sum, bill) => sum + bill.amount, 0);
 
   const listRows = bills
-    .map(
-      (bill) => `
+    .map((bill) => {
+      const overdue = bill.status === 'due' && bill.dueDay < HOUSEHOLD.dayOfMonth;
+      return `
       <li class="bill-row">
         <span class="bill-date">${bill.dueDay} Nov</span>
         <span class="bill-main"><strong>${bill.name}</strong><small>from ${bill.account}</small></span>
@@ -44,10 +46,12 @@ export function renderBills(root) {
         ${
           bill.status === 'paid'
             ? '<span class="badge badge-paid">Paid</span>'
-            : `<span class="badge badge-due">Due ${bill.dueDay} Nov</span> <button class="btn btn-small" data-pay="${bill.id}">Mark paid</button>`
+            : overdue
+              ? `<span class="badge badge-overdue">Overdue</span> <button class="btn btn-small" data-pay="${bill.id}">Mark paid</button>`
+              : `<span class="badge badge-due">Due ${bill.dueDay} Nov</span> <button class="btn btn-small" data-pay="${bill.id}">Mark paid</button>`
         }
-      </li>`,
-    )
+      </li>`;
+    })
     .join('');
 
   root.innerHTML = `

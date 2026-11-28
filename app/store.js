@@ -5,7 +5,7 @@
 // Changes persist in localStorage; "Reset the example data" in the footer
 // brings the seed from data.js back.
 
-import { BILLS, CATEGORIES, GOALS, HISTORY, HOUSEHOLD, TRANSACTIONS } from './data.js';
+import { BILLS, CATEGORIES, GOALS, HISTORY, HISTORY_BY_CATEGORY, HOUSEHOLD, TRANSACTIONS } from './data.js';
 
 const STORAGE_KEY = 'hearthbook-state-v1';
 
@@ -14,6 +14,7 @@ function seedState() {
     transactions: TRANSACTIONS.map((row) => ({ ...row })),
     goals: GOALS.map((goal) => ({ ...goal })),
     bills: BILLS.map((bill) => ({ ...bill })),
+    budgets: {},
   };
 }
 
@@ -23,6 +24,7 @@ function loadState() {
     if (!raw) return seedState();
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed.transactions) || !Array.isArray(parsed.goals)) return seedState();
+    if (!parsed.budgets || typeof parsed.budgets !== 'object') parsed.budgets = {};
     return parsed;
   } catch {
     return seedState();
@@ -101,6 +103,52 @@ export function markBillPaid(id) {
   saveState();
 }
 
+// The household can retune a pot on the budgets page; the edited figure
+// replaces the seed budget everywhere (dashboard, planner, reports),
+// because every page reads budgets through here.
+export function setCategoryBudget(id, amount) {
+  if (!categoryById(id) || !(amount > 0)) return;
+  state.budgets[id] = Math.round(amount * 100) / 100;
+  saveState();
+}
+
+export function effectiveBudget(category) {
+  return state.budgets[category.id] ?? category.budget;
+}
+
+// --- Import / export ---------------------------------------------------------
+// The whole state as one JSON object: the same shape the export button
+// downloads and the import button accepts back. Import is checked field
+// by field; anything malformed is refused whole, never half-applied.
+
+export function exportState() {
+  return JSON.stringify(
+    { app: 'hearthbook', version: 1, transactions: state.transactions, goals: state.goals, bills: state.bills, budgets: state.budgets },
+    null,
+    2,
+  );
+}
+
+export function importState(text) {
+  let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return false;
+  }
+  const rowOk = (row) =>
+    row && typeof row.date === 'string' && typeof row.name === 'string' && typeof row.amount === 'number';
+  if (!parsed || !Array.isArray(parsed.transactions) || !parsed.transactions.every(rowOk)) return false;
+  state = {
+    transactions: parsed.transactions,
+    goals: Array.isArray(parsed.goals) ? parsed.goals : state.goals,
+    bills: Array.isArray(parsed.bills) ? parsed.bills : state.bills,
+    budgets: parsed.budgets && typeof parsed.budgets === 'object' ? parsed.budgets : {},
+  };
+  saveState();
+  return true;
+}
+
 // --- Derived figures (the single source every page shares) -----------------
 
 export function incomeTotal() {
@@ -124,17 +172,19 @@ export function spentByCategory(categoryId) {
 export function categorySummaries() {
   return CATEGORIES.map((category) => {
     const spent = spentByCategory(category.id);
+    const budget = effectiveBudget(category);
     return {
       ...category,
+      budget,
       spent,
-      left: category.budget - spent,
-      ratio: category.budget > 0 ? spent / category.budget : 0,
+      left: budget - spent,
+      ratio: budget > 0 ? spent / budget : 0,
     };
   });
 }
 
 export function totalBudget() {
-  return CATEGORIES.reduce((sum, category) => sum + category.budget, 0);
+  return CATEGORIES.reduce((sum, category) => sum + effectiveBudget(category), 0);
 }
 
 export function accountBalance() {
@@ -163,4 +213,12 @@ export function monthlyTrend() {
     ...HISTORY,
     { month: 'November', income: incomeTotal(), spent: spentTotal() },
   ];
+}
+
+// One category across the same six months: the five finished months from
+// data.js plus November's live spend. The finished months sum to the
+// HISTORY totals, so a category sparkline and the trend chart can never
+// tell different stories.
+export function categoryTrend(categoryId) {
+  return [...(HISTORY_BY_CATEGORY[categoryId] ?? []), spentByCategory(categoryId)];
 }

@@ -3,10 +3,10 @@
 // three findings written from the same figures — each one names its number,
 // so a reader can check it against the transactions page.
 
-import { categoryDonutSvg } from './charts.js';
+import { categoryDonutSvg, monthlyBarsSvg, sparklineSvg } from './charts.js';
 import { moneyFlowSvg } from './money-flow.js';
-import { money, percent } from './format.js';
-import { categorySummaries, incomeTotal, spentByCategory, spentTotal } from './store.js';
+import { money, moneyShort, percent } from './format.js';
+import { categorySummaries, categoryTrend, incomeTotal, monthlyTrend, spentByCategory, spentTotal } from './store.js';
 
 export function renderReports(root) {
   const summaries = categorySummaries().slice().sort((a, b) => b.spent - a.spent);
@@ -27,6 +27,7 @@ export function renderReports(root) {
       (summary) => `
       <tr>
         <td><span class="dot" style="background:${summary.colour}"></span> ${summary.name}</td>
+        <td class="spark-cell">${sparklineSvg(categoryTrend(summary.id), summary.colour, summary.name + ' spending, June to November')}</td>
         <td class="num">${money(summary.spent)}</td>
         <td class="num">${percent(summary.spent / spent)}</td>
         <td class="num">${money(summary.budget)}</td>
@@ -34,6 +35,11 @@ export function renderReports(root) {
       </tr>`,
     )
     .join('');
+
+  const trend = monthlyTrend();
+  const trendAverage = trend.reduce((sum, row) => sum + row.spent, 0) / trend.length;
+  const highest = trend.reduce((best, row) => (row.spent > best.spent ? row : best), trend[0]);
+  const lowestFinished = trend.slice(0, -1).reduce((best, row) => (row.spent < best.spent ? row : best), trend[0]);
 
   root.innerHTML = `
     <section class="page-head">
@@ -49,6 +55,14 @@ export function renderReports(root) {
       <p class="panel-foot">It adds up: ${money(spent)} spent across eight categories plus ${money(unspent)} still in the
       account equals the ${money(income)} that came in.</p>
     </section>
+    <section class="panel">
+      <div class="panel-head"><h2>Six months of spending</h2>
+      <p class="panel-sub">June to November — the finished months are history; November is still running and computed live.</p></div>
+      <div class="legend"><span class="dot" style="background:#2f5d46"></span> Money in <span class="dot" style="background:#c2603e"></span> Money out</div>
+      ${monthlyBarsSvg(trend)}
+      <p class="panel-foot">Highest: ${highest.month} at ${money(highest.spent)}. Lightest finished month: ${lowestFinished.month} at ${money(lowestFinished.spent)}.
+      The six-month average is ${moneyShort(trendAverage)} — November is on course to land under it.</p>
+    </section>
     <div class="two-col">
       <section class="panel donut-panel">
         <div class="panel-head"><h2>Where it went</h2><p class="panel-sub">Share of the ${money(spent)} spent</p></div>
@@ -57,7 +71,7 @@ export function renderReports(root) {
       <section class="panel">
         <div class="panel-head"><h2>Category by category</h2></div>
         <table class="tx-table report-table">
-          <thead><tr><th>Category</th><th class="num">Spent</th><th class="num">Share</th><th class="num">Budget</th><th class="num">Left</th></tr></thead>
+          <thead><tr><th>Category</th><th>Jun → Nov</th><th class="num">Spent</th><th class="num">Share</th><th class="num">Budget</th><th class="num">Left</th></tr></thead>
           <tbody>${legendRows}</tbody>
         </table>
       </section>

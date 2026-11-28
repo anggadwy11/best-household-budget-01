@@ -2,7 +2,7 @@
 // Three goals with real progress. The +$25 / +$50 buttons really add to a
 // goal (and save), so the bars and the "left to go" figures move.
 
-import { progressBarHtml } from './charts.js';
+import { progressBarHtml, progressRingSvg } from './charts.js';
 import { money, moneyShort, percent } from './format.js';
 import { contributeToGoal, getGoals } from './store.js';
 
@@ -25,14 +25,18 @@ export function renderGoals(root) {
           <h2>${goal.name}</h2>
           <span class="budget-pct">${percent(ratio)}</span>
         </div>
-        ${progressBarHtml(ratio, GOAL_COLOURS[goal.id] ?? '#2f5d46', goal.name + ' progress')}
-        <div class="budget-figures">
-          <span><strong>${money(goal.saved)}</strong> saved</span>
-          <span><strong>${money(left)}</strong> to go</span>
-          <span>of ${money(goal.target)}</span>
+        <div class="goal-top">
+          ${progressRingSvg(ratio, GOAL_COLOURS[goal.id] ?? '#2f5d46', goal.name + ' progress ring')}
+          <div class="budget-figures">
+            <span><strong>${money(goal.saved)}</strong> saved</span>
+            <span><strong>${money(left)}</strong> to go</span>
+            <span>of ${money(goal.target)}</span>
+            <span>Deadline: <strong>${goal.deadline}</strong></span>
+          </div>
         </div>
+        ${progressBarHtml(ratio, GOAL_COLOURS[goal.id] ?? '#2f5d46', goal.name + ' progress')}
         <p class="pace-note">${goal.note}</p>
-        <p class="goal-plan">Plan: ${money(goal.monthly)} a month · ${monthsLeft} payment${monthsLeft === 1 ? '' : 's'} left at that pace</p>
+        <p class="goal-plan">Plan: ${money(goal.monthly)} a month · ${monthsLeft} payment${monthsLeft === 1 ? '' : 's'} left at that pace · lands ${goal.deadline}</p>
         <div class="goal-actions">
           <button class="btn btn-small" data-add="${goal.id}" data-amount="25">Add $25</button>
           <button class="btn btn-small" data-add="${goal.id}" data-amount="50">Add $50</button>
